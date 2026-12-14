@@ -375,7 +375,8 @@ Pro-V2.1 separates vocals from the accompaniment and estimates, for each part of
 From these it assigns one of the three labels of YouTube's AI labeling policy (`gen_level`) and explains why (`gen_reason`, `gen_notes`).
 
 Like Pro-V2, the `result` object has no filename key wrapper. `final_result` keeps the same meaning as in the other models
-(binary `real` / `fake` verdict, threshold 0.5), so existing clients keep working; the label fields are added next to it.
+(binary `real` / `fake` verdict, threshold 0.5), so existing clients keep working; the label fields are added inside `final_result`, next to `prediction` and `confidence`.
+`model_results` contains the same five entries as Pro-V2, followed by a sixth entry `prov21_ensemble`. The example below shows only that last entry.
 
 The example below is illustrative (values are an example of a fully AI-generated song with human-written lyrics, not a real customer result).
 The `gen_reason`, `gen_notes`, `gen_evidence.*.verdict` and `lyrics_excerpt` texts are produced by the engine; `gen_reason` and `gen_notes` are written in Korean.
@@ -391,40 +392,65 @@ The `gen_reason`, `gen_notes`, `gen_evidence.*.verdict` and `lyrics_excerpt` tex
   "result": {
     "final_result": {
       "prediction": "fake",
-      "confidence": 0.8422
+      "confidence": 0.8422,
+      "gen_level": "FULL_GEN",
+      "gen_level_ko": "완전 생성형 AI",
+      "gen_level_en": "Fully Gen AI",
+      "gen_reason": "작곡·연주(97%)와 보컬(99%) 모두에서 AI 생성 신호가 확인됩니다. 음원 전체를 AI 가 만든 것으로 판단되어 ① 완전 생성형 AI 에 해당합니다. 가사는 사람이 쓴 것으로 보이나(작사 18%), 사람 가사를 넣어 AI 로 생성한 곡도 작곡·연주·보컬이 모두 AI 이므로 ① 에 해당합니다.",
+      "gen_notes": [
+        "가사(받아쓰기 일부): \"Under the neon lights we're running through the night, holding on to every heartbeat till …\" — 작사 AI 확률 18% → 사람 작사로 판단.",
+        "믹스·마스터링에서 AI 처리 흔적이 있습니다(91%). AI 자동 마스터링·음정 보정은 생성형 AI 사용으로 보지 않으므로 분류에는 반영하지 않았습니다.",
+        "뮤직비디오 등 영상의 AI 사용 여부는 오디오 판별 범위가 아닙니다."
+      ],
+      "gen_ai_parts": [
+        "작곡·연주",
+        "보컬"
+      ],
+      "gen_evidence": {
+        "composer": {
+          "p_ai": 0.9731,
+          "verdict": "AI"
+        },
+        "vocalist": {
+          "p_ai": 0.9886,
+          "verdict": "AI"
+        },
+        "lyricist": {
+          "p_ai": 0.1842,
+          "verdict": "사람"
+        },
+        "engineer": {
+          "p_ai": 0.912,
+          "verdict": "AI"
+        }
+      },
+      "lyrics_excerpt": "Under the neon lights we're running through the night, holding on to every heartbeat till …"
     },
-    "gen_level": "FULL_GEN",
-    "gen_level_ko": "완전 생성형 AI",
-    "gen_level_en": "Fully Gen AI",
-    "gen_reason": "작곡·연주(97%)와 보컬(99%) 모두에서 AI 생성 신호가 확인됩니다. 음원 전체를 AI 가 만든 것으로 판단되어 ① 완전 생성형 AI 에 해당합니다. 가사는 사람이 쓴 것으로 보이나(작사 18%), 사람 가사를 넣어 AI 로 생성한 곡도 작곡·연주·보컬이 모두 AI 이므로 ① 에 해당합니다.",
-    "gen_notes": [
-      "가사(받아쓰기 일부): \"Under the neon lights we're running through the night, holding on to every heartbeat till …\" — 작사 AI 확률 18% → 사람 작사로 판단.",
-      "믹스·마스터링에서 AI 처리 흔적이 있습니다(91%). AI 자동 마스터링·음정 보정은 생성형 AI 사용으로 보지 않으므로 분류에는 반영하지 않았습니다.",
-      "뮤직비디오 등 영상의 AI 사용 여부는 오디오 판별 범위가 아닙니다."
-    ],
-    "gen_ai_parts": [
-      "작곡·연주",
-      "보컬"
-    ],
-    "gen_evidence": {
-      "composer": {
-        "p_ai": 0.9731,
-        "verdict": "AI"
-      },
-      "vocalist": {
-        "p_ai": 0.9886,
-        "verdict": "AI"
-      },
-      "lyricist": {
-        "p_ai": 0.1842,
-        "verdict": "사람"
-      },
-      "engineer": {
-        "p_ai": 0.912,
-        "verdict": "AI"
+    "model_results": [
+      {
+        "overall_analysis": {
+          "prediction": "fake",
+          "confidence": 0.8422,
+          "score_v21": 0.8358,
+          "score_v2": 0.8998,
+          "v2_alpha": 0.1,
+          "roles": {
+            "composer": 0.9731,
+            "vocalist": 0.9886,
+            "lyricist": 0.1842,
+            "engineer": 0.912
+          },
+          "has_vocal": true,
+          "vocal_activity": 0.41
+        },
+        "config": {
+          "model_id": "prov21_ensemble",
+          "analysis_focus": "v2.1: htdemucs + 9 encoders + DSP -> W3Fuse 8-head ensemble; final = 0.9*v2.1 + 0.1*v2.0, threshold 0.5",
+          "task": "Per-part AI probability + YouTube AI label (3 levels)",
+          "labels": ["real", "fake"]
+        }
       }
-    },
-    "lyrics_excerpt": "Under the neon lights we're running through the night, holding on to every heartbeat till …"
+    ]
   }
 }
 ```
@@ -446,17 +472,18 @@ The use of AI in music videos or other visuals is outside the scope of audio det
 | :--- | :--- | :--- |
 | `final_result.prediction` | string | Binary verdict: `fake` (AI-generated) or `real` |
 | `final_result.confidence` | float | Confidence of the predicted label (0.0 - 1.0). The underlying AI score is 0.9 × Pro-V2.1 + 0.1 × Pro-V2; the verdict is `fake` when that score is 0.5 or higher |
-| `gen_level` | string | 3-level label: `FULL_GEN`, `PARTIAL_GEN` or `NO_GEN` |
-| `gen_level_ko` | string | Korean name of the label (`완전 생성형 AI`, `일부 생성형 AI`, `생성형 AI 사용 없음`) |
-| `gen_level_en` | string | English name of the label (`Fully Gen AI`, `Partly Gen AI`, `No Gen AI`) |
-| `gen_reason` | string | One-paragraph explanation of the label, quoting the per-part probabilities (Korean) |
-| `gen_notes` | array of string | Additional notes (Korean): a lyrics excerpt with the lyrics verdict, AI mastering traces, borderline warnings, the music-video scope note |
-| `gen_ai_parts` | array of string | Parts judged as AI (Korean part names: `작곡·연주`, `보컬`, `작사`) |
-| `gen_evidence` | object | Per-part evidence, keyed by `composer` (composition & performance), `vocalist` (vocals), `lyricist` (lyrics), `engineer` (mix & mastering) |
-| `gen_evidence.<part>.p_ai` | float or null | Probability that the part is AI-generated (0.0 - 1.0). `null` for `vocalist` and `lyricist` when the track has no vocals |
-| `gen_evidence.<part>.verdict` | string | `AI` or `사람` (human); `해당 없음(보컬 없음)` (not applicable, no vocals) when `p_ai` is null |
-| `gen_evidence.<part>.borderline` | boolean | Present and `true` when `p_ai` is between 0.35 and 0.65 |
-| `lyrics_excerpt` | string | Start of the transcribed lyrics (up to about 90 characters). Empty for instrumental tracks or when the vocals are too quiet to transcribe. The transcription is shown as evidence only and does not change the scores |
+| `final_result.gen_level` | string | 3-level label: `FULL_GEN`, `PARTIAL_GEN` or `NO_GEN` |
+| `final_result.gen_level_ko` | string | Korean name of the label (`완전 생성형 AI`, `일부 생성형 AI`, `생성형 AI 사용 없음`) |
+| `final_result.gen_level_en` | string | English name of the label (`Fully Gen AI`, `Partly Gen AI`, `No Gen AI`) |
+| `final_result.gen_reason` | string | One-paragraph explanation of the label, quoting the per-part probabilities (Korean) |
+| `final_result.gen_notes` | array of string | Additional notes (Korean): a lyrics excerpt with the lyrics verdict, AI mastering traces, borderline warnings, the music-video scope note |
+| `final_result.gen_ai_parts` | array of string | Parts judged as AI (Korean part names: `작곡·연주`, `보컬`, `작사`) |
+| `final_result.gen_evidence` | object | Per-part evidence, keyed by `composer` (composition & performance), `vocalist` (vocals), `lyricist` (lyrics), `engineer` (mix & mastering) |
+| `final_result.gen_evidence.<part>.p_ai` | float or null | Probability that the part is AI-generated (0.0 - 1.0). `null` for `vocalist` and `lyricist` when the track has no vocals |
+| `final_result.gen_evidence.<part>.verdict` | string | `AI` or `사람` (human); `해당 없음(보컬 없음)` (not applicable, no vocals) when `p_ai` is null |
+| `final_result.gen_evidence.<part>.borderline` | boolean | Present and `true` when `p_ai` is between 0.35 and 0.65 |
+| `final_result.lyrics_excerpt` | string | Start of the transcribed lyrics (up to about 90 characters). Empty for instrumental tracks or when the vocals are too quiet to transcribe. The transcription is shown as evidence only and does not change the scores |
+| `model_results` | array | The five Pro-V2 entries, then `prov21_ensemble` (`overall_analysis.score_v21`, `score_v2`, `v2_alpha`, per-part `roles`, `has_vocal`, `vocal_activity`) |
 
 Clients should ignore fields they do not know: further fields may be added to the Pro-V2.1 result without notice.
 
@@ -491,7 +518,7 @@ For `lite`, `standard`, `pro`: the result is an object where the **key** is the 
 
 For `pro-v2`: the result object contains `final_result` and `model_results` directly (no filename key).
 
-For `pro-v2.1`: the result object contains `final_result` and the 3-level label fields directly (no filename key). See "Pro-V2.1 Result Fields" above.
+For `pro-v2.1`: the result object contains `final_result` and `model_results` directly (no filename key); the 3-level label fields are inside `final_result`. See "Pro-V2.1 Result Fields" above.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
