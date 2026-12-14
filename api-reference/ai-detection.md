@@ -500,7 +500,7 @@ Measured on held-out songs under production conditions:
 
 - **AI accompaniment + human vocals** is usually labeled `FULL_GEN` instead of `PARTIAL_GEN` in this version.
 - **AI lyrics + human composition and vocals** cannot yet be measured for lack of reliably labeled data (no human song was mislabeled because of its lyrics).
-- Tracks near the threshold (any part between 0.35 and 0.65) may move by about ±0.1 between runs; they are flagged with `borderline` and a note.
+- Results are deterministic: the same audio file always gets the same scores and label. Parts near the threshold (between 0.35 and 0.65) are flagged with `borderline` and a note, because a small change in the audio (another encoding or edit of the same song) can move them across 0.5.
 
 ## Result Fields
 
