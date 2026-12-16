@@ -4,6 +4,16 @@ All notable changes to the MIPPIA API will be documented in this file.
 
 ---
 
+## v1.1.3 (2026-12-14)
+
+### Added
+- **AI Detection model `pro-v2.1`** (Enterprise): `POST /api/v1/ai-detection/pro-v2.1`. Adds the YouTube 3-level AI label to the result: `gen_level` (`FULL_GEN` / `PARTIAL_GEN` / `NO_GEN`), `gen_level_ko`, `gen_level_en`, the reason (`gen_reason`, `gen_notes`), per-part AI probabilities for composition & performance, vocals, lyrics and mix & mastering (`gen_evidence`) and a transcribed `lyrics_excerpt`. `final_result` keeps its meaning (binary `real` / `fake`).
+
+### Changed
+- **AI Detection model `pro-v2`**: new detection head with fewer false positives on well-known human-made songs (594 held-out tracks: 5.72% → 0.51%). Request and response format are unchanged. No client changes are required.
+
+---
+
 ## v1.1.2 (2026-09-28)
 
 ### Added
