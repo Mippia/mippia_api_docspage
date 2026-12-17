@@ -4,6 +4,17 @@ All notable changes to the MIPPIA API will be documented in this file.
 
 ---
 
+## v1.1.4 (2026-12-17)
+
+### Added
+- **AI Detection model `youtube-labeling`** (Enterprise): `POST /api/v1/ai-detection/youtube-labeling`, same request as the other models. Gives the YouTube 3-level AI label (`gen_level`: `FULL_GEN` / `PARTIAL_GEN` / `NO_GEN`) with its reason, and four sub-labels in `final_result.sub_labels`: AI accompaniment, AI vocals, AI lyrics (reference only, not used in the label) and AI music video (`영상 미입력` when no video is supplied).
+
+### Changed
+- **AI Detection model `pro-v2`**: new detection head for Suno v6.1 and Lyria 4 (Lyria 4: 100%, previously about 74%; Suno v6.1: 20/20; no new false positives on human-made sets). Request and response format are unchanged.
+- **AI Detection model `pro-v2.1`**: its final score includes the new `pro-v2` head; evaluated on Lyria 4 (99.5%) and Suno v6.1 (20/20) with no false positives on 502 human-made YouTube tracks. Request and response format are unchanged.
+
+---
+
 ## v1.1.3 (2026-12-14)
 
 ### Added

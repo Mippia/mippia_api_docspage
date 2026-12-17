@@ -12,7 +12,7 @@ Detect AI-generated music.
 
 | Name | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `model_name` | string | Yes | Model to use: `lite`, `standard`, `pro`, `pro-v2`, `pro-v2.1` (`pro-v2` and `pro-v2.1` are **Enterprise only**) |
+| `model_name` | string | Yes | Model to use: `lite`, `standard`, `pro`, `pro-v2`, `pro-v2.1`, `youtube-labeling` (`pro-v2`, `pro-v2.1` and `youtube-labeling` are **Enterprise only**) |
 
 ### Request Body
 
@@ -31,6 +31,11 @@ Detect AI-generated music.
 | `pro` | ~1 minute | Model ensemble with detailed classification |
 | `pro-v2` | ~15 seconds | AI tracking with role-based detection (**Enterprise only**) |
 | `pro-v2.1` | ~1 minute | Role-based detection with the YouTube 3-level AI label, a written reason and a lyrics excerpt (**Enterprise only**) |
+| `youtube-labeling` | ~1 minute | YouTube 3-level AI label with sub-labels for AI accompaniment, AI vocals, AI lyrics (reference only) and AI music video (**Enterprise only**) |
+
+> **Updated 2026-12-17 (Suno v6.1, Lyria 4):** request and response format are unchanged for both models.
+> - `pro-v2` has a new detection head trained with Lyria 4 tracks. Lyria 4 evaluation tracks: 100% detected (218 tracks, previously 73.85%; 310 tracks from creators not seen in training, previously 73.87%). Suno v6.1: 20 of 20 detected. False positives on human-made tracks did not increase (0 of 502 YouTube tracks; 0.51% of 594 well-known songs, as before), and on a hard set of well-known songs that earlier versions misjudged they went from 10.0% to 6.67%.
+> - `pro-v2.1` keeps its own detection heads; its final score includes the new `pro-v2` head (weight 0.1). Lyria 4 evaluation tracks: 99.54% (218) and 99.68% (310) detected. Suno v6.1: 20 of 20 detected, all labeled `FULL_GEN`. No false positives on 502 human-made tracks from YouTube.
 
 > **Updated 2026-12-14:** `pro-v2` now uses a new detection head that cuts false positives on well-known human-made songs (594 held-out tracks: 5.72% → 0.51%). Its request and response format are unchanged.
 
@@ -502,6 +507,133 @@ Measured on held-out songs under production conditions:
 - **AI lyrics + human composition and vocals** cannot yet be measured for lack of reliably labeled data (no human song was mislabeled because of its lyrics).
 - Results are deterministic: the same audio file always gets the same scores and label. Parts near the threshold (between 0.35 and 0.65) are flagged with `borderline` and a note, because a small change in the audio (another encoding or edit of the same song) can move them across 0.5.
 
+## Callback Response (Completed - YouTube Labeling)
+
+> **Note:** YouTube Labeling is available **only on Enterprise plans**. Contact sales to enable access.
+
+`youtube-labeling` assigns one of the three labels of YouTube's AI labeling policy (`gen_level`) to a track, explains why (`gen_reason`) and reports four sub-labels: **AI accompaniment**, **AI vocals**, **AI lyrics** and **AI music video**.
+It separates the vocals from the accompaniment and analyzes ten 10-second windows spread across the whole track. Windows with and without vocals are compared: for example, a track whose AI score drops only where the vocals come in is read as human vocals over an AI accompaniment.
+
+How it differs from Pro-V2.1:
+
+- **The label depends on the accompaniment, the vocals and the music video only.** The lyrics get an AI probability, but it is shown for reference only and never changes `gen_level`.
+- **There is no "undecided" result.** Every sub-label carries a confidence between 0.5 and 1.0.
+
+The request is the same as for the other models (`{"musicId": "..."}`). Like Pro-V2 and Pro-V2.1, the `result` object has no filename key wrapper, and the label fields are inside `final_result`, next to `prediction` and `confidence`.
+
+The music-video sub-label needs a video file, and video input is not available through the API yet. Until it is, `sub_labels.ai_mv` is always `{"ai": null, "note": "영상 미입력(오디오만 판정)"}` (video not provided, audio judged only), and the label is decided from the audio alone.
+
+% ASSUMPTION (2026-12-18): sub_labels and their keys are copied from the model package output
+% (youtube_label/label_youtube.py, mippia_aidet_261217_YG). The mapping into final_result
+% (label -> gen_level, label_ko -> gen_level_ko, ai_parts -> gen_ai_parts), gen_level_en, gen_reason
+% and the meaning of prediction / confidence are decided by the 1.2.0 worker: check against a real result before merging.
+
+The example below is illustrative (a human-made accompaniment with an AI-generated voice, no music video; not a real customer result).
+The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engine in Korean.
+
+```json
+{
+  "task_id": "task_20261218120000_Yt12Lb34",
+  "status": "success",
+  "model_type": "youtube-labeling",
+  "completed_at": "2026-12-18T03:00:41.512345+00:00",
+  "error": null,
+  "status_code": 200,
+  "result": {
+    "final_result": {
+      "prediction": "fake",
+      "confidence": 0.912,
+      "gen_level": "PARTIAL_GEN",
+      "gen_level_ko": "일부 생성형 AI",
+      "gen_level_en": "Partly Gen AI",
+      "gen_reason": "보컬에서 AI 생성 신호가 확인되고(91%) 반주는 사람이 만든 것으로 보입니다(AI 3%). 사람 반주에 AI 보컬을 입힌 곡으로 판단되어 ② 일부 생성형 AI 에 해당합니다.",
+      "gen_ai_parts": ["보컬"],
+      "sub_labels": {
+        "ai_backing": {
+          "ai": false,
+          "p_ai": 0.031,
+          "confidence": 0.969,
+          "by": "-"
+        },
+        "ai_vocal": {
+          "ai": true,
+          "p_ai": 0.912,
+          "confidence": 0.912,
+          "vocal_windows": 7
+        },
+        "ai_lyrics": {
+          "ai": false,
+          "p_ai": 0.184,
+          "confidence": 0.816,
+          "by": "v2.1 작사 헤드",
+          "reference_only": true
+        },
+        "ai_mv": {
+          "ai": null,
+          "note": "영상 미입력(오디오만 판정)"
+        }
+      }
+    },
+    "model_results": []
+  }
+}
+```
+
+### YouTube Labeling: Label Meanings (`gen_level`)
+
+| `gen_level` | `gen_level_en` | `gen_level_ko` | Meaning |
+| :--- | :--- | :--- | :--- |
+| `FULL_GEN` | Fully Gen AI | 완전 생성형 AI | The accompaniment is AI-generated, and the vocals are AI-generated too (or the track has no vocals). |
+| `PARTIAL_GEN` | Partly Gen AI | 일부 생성형 AI | Not `FULL_GEN`, but at least one of the accompaniment, the vocals and the music video is AI-generated. Examples: human accompaniment with an AI voice (AI cover, voice clone); AI accompaniment with a human singer; human-made audio with an AI-generated music video. |
+| `NO_GEN` | No Gen AI | 생성형 AI 사용 없음 | None of the accompaniment, the vocals and the music video is AI-generated. |
+
+- AI lyrics (`sub_labels.ai_lyrics`) are reported for reference only and never change the label. They will count only after they have been validated on enough reliably labeled real data.
+- A sub-label counts as AI when `ai` is `true`. A sub-label that was not judged (`ai: null`) counts as not AI.
+
+### YouTube Labeling: Result Fields
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `final_result.prediction` | string | Binary verdict: `fake` (AI-generated) or `real` |
+| `final_result.confidence` | float | Confidence of the predicted label (0.0 - 1.0) |
+| `final_result.gen_level` | string | 3-level label: `FULL_GEN`, `PARTIAL_GEN` or `NO_GEN` |
+| `final_result.gen_level_ko` | string | Korean name of the label |
+| `final_result.gen_level_en` | string | English name of the label |
+| `final_result.gen_reason` | string | Explanation of the label (Korean) |
+| `final_result.gen_ai_parts` | array of string | Parts judged as AI, in Korean: `반주` (accompaniment), `보컬` (vocals), `MV` (music video). Lyrics are never listed |
+| `final_result.sub_labels` | object | The four sub-labels: `ai_backing` (accompaniment), `ai_vocal` (vocals), `ai_lyrics` (lyrics, reference only), `ai_mv` (music video) |
+| `final_result.sub_labels.<name>.ai` | boolean or null | `true` if judged AI-generated, `false` if judged human. `null` if not judged: `ai_vocal` and `ai_lyrics` for instrumental tracks, `ai_mv` without a music video |
+| `final_result.sub_labels.<name>.p_ai` | float | Probability that the part is AI-generated (0.0 - 1.0). Absent when `ai` is `null` |
+| `final_result.sub_labels.<name>.confidence` | float | Confidence of the sub-label verdict (0.5 - 1.0). Absent when `ai` is `null` |
+| `final_result.sub_labels.<name>.note` | string | Present when `ai` is `null`; says why (Korean): `보컬 없음(연주곡)` (no vocals, instrumental), `보컬 없음` (no vocals), `영상 미입력(오디오만 판정)` (no video, audio judged only), `프레임 추출 실패` (video frames could not be read) |
+| `final_result.sub_labels.<name>.by` | string | Which rule decided the verdict (Korean), where applicable |
+| `final_result.sub_labels.ai_vocal.vocal_windows` | integer | Number of 10-second windows with vocals (a track with fewer than 2 is treated as having no vocals) |
+| `final_result.sub_labels.ai_lyrics.reference_only` | boolean | Always `true`: the lyrics verdict does not change `gen_level` |
+| `final_result.sub_labels.ai_mv.frames` | integer | Number of video frames analyzed (with a music video) |
+| `model_results` | array | Per-window details. Its layout may change; clients should not depend on it |
+
+Clients should ignore fields they do not know: further fields may be added without notice.
+
+### YouTube Labeling: Accuracy and Limits
+
+Measured on data that was not used for training:
+
+| Evaluation set | Result |
+| :--- | :--- |
+| 1,819 validation tracks, 5-fold cross-validation grouped by source | Error 0.44% overall: human accompaniment + human vocals 0.58%, AI accompaniment + AI vocals 0.13%, AI accompaniment + human vocals 0.50%, **human accompaniment + AI vocals 1.53%**, AI instrumentals 0% |
+| 502 human-made tracks from YouTube | Accompaniment wrongly judged AI: 3 (0.60%); vocals wrongly judged AI: 6 of 494 tracks with vocals (1.21%) |
+| 54 real AI covers (RVC, so-vits-svc; 2023-2024) | AI vocals detected: 48 of 54 |
+| 310 Lyria 4 tracks (creators not seen in training) | AI accompaniment 310 of 310; AI vocals 261 of 264; `FULL_GEN` 307 of 310 (99.0%) |
+| 20 Suno v6.1 tracks | `FULL_GEN` 20 of 20 |
+| Music videos (video supplied) | 60 of 64 AI-generated videos detected; 1 of 100 human-made videos wrongly judged AI |
+
+- **Human accompaniment + AI vocals (AI covers)** has the highest error rate in this version. We keep collecting real cases to improve it.
+- **AI accompaniment + human vocals**: few real examples exist, so this case is measured mostly on validation tracks.
+- **Suno v6.1**: the sample is small (20 tracks).
+- **AI lyrics** are reference only (see above).
+- **Music video**: judged only when a video is supplied; the model looks at one frame every 4 seconds, up to 150 frames (the first 10 minutes).
+- For probabilities near the threshold (0.35 - 0.65), check `confidence` before acting on the label.
+
 ## Result Fields
 
 | Field | Type | Description |
@@ -519,6 +651,8 @@ For `lite`, `standard`, `pro`: the result is an object where the **key** is the 
 For `pro-v2`: the result object contains `final_result` and `model_results` directly (no filename key).
 
 For `pro-v2.1`: the result object contains `final_result` and `model_results` directly (no filename key); the 3-level label fields are inside `final_result`. See "Pro-V2.1 Result Fields" above.
+
+For `youtube-labeling`: the result object contains `final_result` and `model_results` directly (no filename key); the 3-level label and the sub-labels are inside `final_result`. See "YouTube Labeling: Result Fields" above.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
