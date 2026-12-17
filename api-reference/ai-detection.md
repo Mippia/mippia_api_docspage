@@ -19,6 +19,7 @@ Detect AI-generated music.
 | Field | Type | Required | Description |
 |:------|:-----|:---------|:------------|
 | `musicId` | string | Yes | Unique music identifier, uploaded via `[POST] /api/v1/music` endpoint |
+| `videoId` | string | No | `youtube-labeling` only. Music-video file uploaded via `[POST] /api/v1/video`, for the AI music-video sub-label. Without it the sub-label is `영상 미입력` (video not provided). Other models reject this field |
 
 ---
 
@@ -521,7 +522,28 @@ How it differs from Pro-V2.1:
 
 The request is the same as for the other models (`{"musicId": "..."}`). Like Pro-V2 and Pro-V2.1, the `result` object has no filename key wrapper, and the label fields are inside `final_result`, next to `prediction` and `confidence`.
 
-The music-video sub-label needs a video file, and video input is not available through the API yet. Until it is, `sub_labels.ai_mv` is always `{"ai": null, "note": "영상 미입력(오디오만 판정)"}` (video not provided, audio judged only), and the label is decided from the audio alone.
+The music-video sub-label needs a video file. Upload it first with `POST /api/v1/video` and send its `videoId` with the `musicId`:
+
+```bash
+curl https://platform.mippia.com/api/v1/ai-detection/youtube-labeling \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -X POST \
+  -d '{"musicId": "YOUR_MUSIC_ID", "videoId": "YOUR_VIDEO_ID"}'
+```
+
+Without a `videoId`, `sub_labels.ai_mv` is `{"ai": null, "note": "영상 미입력(오디오만 판정)"}` (video not provided, audio judged only) and the label is decided from the audio alone. With a video, it looks like this:
+
+```json
+{
+  "ai_mv": {
+    "ai": false,
+    "p_ai": 0.073,
+    "confidence": 0.927,
+    "frames": 54
+  }
+}
+```
 
 % ASSUMPTION (2026-12-18): sub_labels and their keys are copied from the model package output
 % (youtube_label/label_youtube.py, mippia_aidet_261217_YG). The mapping into final_result
@@ -631,7 +653,7 @@ Measured on data that was not used for training:
 - **AI accompaniment + human vocals**: few real examples exist, so this case is measured mostly on validation tracks.
 - **Suno v6.1**: the sample is small (20 tracks).
 - **AI lyrics** are reference only (see above).
-- **Music video**: judged only when a video is supplied; the model looks at one frame every 4 seconds, up to 150 frames (the first 10 minutes).
+- **Music video**: judged only when a video is supplied (mp4, mov, webm, mkv or avi, up to 500 MB; links are not accepted); the model looks at one frame every 4 seconds, up to 150 frames (the first 10 minutes).
 - For probabilities near the threshold (0.35 - 0.65), check `confidence` before acting on the label.
 
 ## Result Fields
