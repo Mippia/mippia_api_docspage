@@ -9,6 +9,7 @@
 | AI Detection - Pro | Contact Us | ~1 minute |
 | AI Detection - Pro V2 | Contact Us | ~1 minute |
 | AI Detection - Pro V2.1 | Contact Us | ~1 minute |
+| AI Detection - YouTube Labeling | Contact Us | ~1 minute |
 | Plagiarism Detection | Contact Us | 5~10 minutes |
 | Lyric Plagiarism (Beta) | Free for now | 10-30 seconds |
 
