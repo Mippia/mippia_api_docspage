@@ -69,7 +69,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "task_name": "lyric_plagiarism_checking",
   "status": "completed",
   "completed_at": "2025-12-04T05:29:28Z",

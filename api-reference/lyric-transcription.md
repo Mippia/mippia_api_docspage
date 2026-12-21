@@ -62,7 +62,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "task_name": "lyric-transcription",
   "status": "success",
   "completed_at": "2025-12-04T05:30:15Z",
@@ -93,7 +93,7 @@ When no vocals are detected, the track is classified as instrumental:
 
 ```json
 {
-  "task_id": "task_20251204052920_K9vPdq6a",
+  "task_id": "task_20251204052920_xxxxxxx2",
   "task_name": "lyric-transcription",
   "status": "success",
   "completed_at": "2025-12-04T05:30:15Z",
@@ -114,7 +114,7 @@ When no vocals are detected, the track is classified as instrumental:
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "task_name": "lyric-transcription",
   "status": "failure",
   "completed_at": "2025-12-04T05:30:15Z",
