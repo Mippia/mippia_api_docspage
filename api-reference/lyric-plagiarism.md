@@ -138,7 +138,7 @@ print(response.json())
 
 - **Sentence splitting**: Input lyrics are split into sentences by newline (`\n`). Each line is treated as a separate sentence for analysis.
 - **Language support**: 100+ languages supported via multilingual embeddings
-- **Processing time**: 5-10 seconds typical
+- **Processing time**: 10-30 seconds typical
 - **Database**: 160,000+ songs indexed
 
 > **Note**: This API is currently in Beta and is free to use. Pricing will be announced before general availability. Future Tasks : phonetic/rhyme similarity in lyrics! 

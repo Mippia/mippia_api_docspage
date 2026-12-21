@@ -4,14 +4,14 @@
 
 | API | Price (USD) | Processing Time |
 |-----|-------------|-----------------|
-| AI Detection - Lite | Contact Us | ~30 seconds |
-| AI Detection - Standard | Contact Us | ~1 minute |
+| AI Detection - Lite | Contact Us | 30-40 seconds |
+| AI Detection - Standard | Contact Us | 30-40 seconds |
 | AI Detection - Pro | Contact Us | ~1 minute |
-| AI Detection - Pro V2 | Contact Us | ~1 minute |
+| AI Detection - Pro V2 | Contact Us | ~15 seconds |
 | AI Detection - Pro V2.1 | Contact Us | ~1 minute |
 | AI Detection - YouTube Labeling | Contact Us | ~1 minute |
 | Plagiarism Detection | Contact Us | 5~10 minutes |
-| Lyric Plagiarism (Beta) | Free for now | 10-30 seconds |
+| Lyric Plagiarism (Beta) | Contact Us | 10-30 seconds |
 
 ## Plans
 
@@ -27,7 +27,7 @@ MIPPIA has no subscription. You pay with credits, and each request deducts the m
 ### Pay-as-you-go - $1 = 1 credit
 
 - Add credits from the Billing page of your dashboard; usage is deducted from them
-- All models
+- All models except the Enterprise-only ones (`pro-v2`, `pro-v2.1`, `youtube-labeling`)
 - Rate limit: 1,000 requests/min
 - Use the credits freely until they expire
 
