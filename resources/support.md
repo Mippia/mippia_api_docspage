@@ -24,9 +24,10 @@ Audio: MP3, WAV, FLAC, M4A, AAC, AIFF, OGG, Opus and TTA, up to 2 GB. Video: MP4
 
 ### How long does processing take?
 
-- AI Detection (Lite): 20-30 seconds
-- AI Detection (Standard/Pro): ~1 minute
-- Plagiarism Detection: 3-4 minutes
+- AI Detection (Lite/Standard): 30-40 seconds
+- AI Detection (Pro, Pro-V2.1, YouTube Labeling): ~1 minute
+- AI Detection (Pro-V2): ~15 seconds
+- Plagiarism Detection: 5-10 minutes
 - Lyric Plagiarism: 10-30 seconds
 
 If processing takes unusually long, it may be due to too many requests in the queue or an error occurring.

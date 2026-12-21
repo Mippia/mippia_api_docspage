@@ -16,12 +16,17 @@ POST /api/v1/plagiarism/{model_name}
 |:-----|:-----|:---------|:------------|
 | `model_name` | string | Yes | Model to use: `standard` |
 
+### Query Parameters
+
+| Name | Type | Required | Description |
+|:-----|:-----|:---------|:------------|
+| `datasetId` | string | No | Dataset to compare against. Default `default`, the only option available for now. |
+
 ### Request Body
 
 | Field | Type | Required | Description |
 |:------|:-----|:---------|:------------|
-| `musicId` | string   | Unique music identifier      | uploaded via `[POST] /api/v1/music` endpoint |
-| `dataset_id` | string | No | Dataset ID for comparison. `default` is only option available for now. |
+| `musicId` | string | Yes | Unique music identifier, from `[POST] /api/v1/music` or `[POST] /api/v1/video` |
 
 ## Request Example
 ### cURL

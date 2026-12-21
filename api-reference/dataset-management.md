@@ -28,6 +28,5 @@ This endpoint is currently in development. [Contact us](https://platform.mippia.
 
 ## Pricing
 
-- **Free tier**: Up to 1,000 tracks per dataset
 - **Processing time**: ~2 minutes per track
-- **Enterprise**: For datasets exceeding 1,000 tracks, [Contact us](https://platform.mippia.com/contact) for access.
+- Size limits and pricing are agreed per request. [Contact us](https://platform.mippia.com/contact).
