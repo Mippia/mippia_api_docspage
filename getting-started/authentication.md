@@ -23,8 +23,11 @@ Authorization: Bearer YOUR_API_KEY
 ```bash
 curl https://platform.mippia.com/api/v1/ai-detection/standard \
   -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
   -X POST \
-  -F "file=@/path/to/your/track.mp3"
+  -d '{"musicId": "YOUR_MUSIC_ID"}'
 ```
+
+A request without the header gets `401`. A key that does not exist or was revoked gets `404`. For uploads, the key is checked before the file is received, so a wrong key fails at once instead of after the upload.
 
 > ⚠️ **Warning:** Never share your API key publicly or commit it to version control.

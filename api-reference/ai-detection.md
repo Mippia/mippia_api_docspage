@@ -18,8 +18,9 @@ Detect AI-generated music.
 
 | Field | Type | Required | Description |
 |:------|:-----|:---------|:------------|
-| `musicId` | string | Yes | Unique music identifier, uploaded via `[POST] /api/v1/music` endpoint |
-| `videoId` | string | No | `youtube-labeling` only. Music-video file uploaded via `[POST] /api/v1/video`, for the AI music-video sub-label. Without it the sub-label is `영상 미입력` (video not provided). Other models reject this field |
+| `musicId` | string | Yes | Unique music identifier, from `[POST] /api/v1/music` or `[POST] /api/v1/video` |
+
+A `musicId` from `[POST] /api/v1/video` works with every model. `youtube-labeling` also analyzes that video for the AI music-video sub-label; the other models use only the audio.
 
 ---
 
@@ -79,17 +80,6 @@ Use it to poll `GET /api/v1/task/result/{taskId}` or wait for the callback.
 ```json
 {
   "taskId": "task_20251204052920_J8uNdq5z"
-}
-```
-
-## Callback Response (Processing)
-
-```json
-{
-  "task_id": "task_20251204052920_J8uNdq5z",
-  "status": "processing",
-  "result": null,
-  "model_type": "standard"
 }
 ```
 
@@ -522,17 +512,17 @@ How it differs from Pro-V2.1:
 
 The request is the same as for the other models (`{"musicId": "..."}`). Like Pro-V2 and Pro-V2.1, the `result` object has no filename key wrapper, and the label fields are inside `final_result`, next to `prediction` and `confidence`.
 
-The music-video sub-label needs a video file. Upload it first with `POST /api/v1/video` and send its `videoId` with the `musicId`:
+The music-video sub-label needs the video. Upload the music video with [`POST /api/v1/video`](upload-video.md) instead of `POST /api/v1/music`, and send the `musicId` it returns. The request does not change:
 
 ```bash
 curl https://platform.mippia.com/api/v1/ai-detection/youtube-labeling \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -X POST \
-  -d '{"musicId": "YOUR_MUSIC_ID", "videoId": "YOUR_VIDEO_ID"}'
+  -d '{"musicId": "MUSIC_ID_FROM_VIDEO_UPLOAD"}'
 ```
 
-Without a `videoId`, `sub_labels.ai_mv` is `{"ai": null, "note": "영상 미입력(오디오만 판정)"}` (video not provided, audio judged only) and the label is decided from the audio alone. With a video, it looks like this:
+For a `musicId` from `POST /api/v1/music`, `sub_labels.ai_mv` is `{"ai": null, "note": "영상 미입력(오디오만 판정)"}` (video not provided, audio judged only) and the label is decided from the audio alone. With a video, it looks like this:
 
 ```json
 {
@@ -653,7 +643,7 @@ Measured on data that was not used for training:
 - **AI accompaniment + human vocals**: few real examples exist, so this case is measured mostly on validation tracks.
 - **Suno v6.1**: the sample is small (20 tracks).
 - **AI lyrics** are reference only (see above).
-- **Music video**: judged only when a video is supplied (mp4, mov, webm, mkv or avi, up to 500 MB; links are not accepted); the model looks at one frame every 4 seconds, up to 150 frames (the first 10 minutes).
+- **Music video**: judged only when the track was uploaded with `POST /api/v1/video` (mp4, mov, webm, mkv or avi, up to 2 GB; links are not accepted); the model looks at one frame every 4 seconds, up to 150 frames (the first 10 minutes).
 - For probabilities near the threshold (0.35 - 0.65), check `confidence` before acting on the label.
 
 ## Result Fields

@@ -8,7 +8,7 @@ Sign up at [platform.mippia.com](https://platform.mippia.com) and generate your 
 
 
 ## Step 2:  Upload Your Track
-Get a `musicId` by uploading your audio file
+Get a `musicId` by uploading your audio file. To analyze a music video, upload it to [`/api/v1/video`](../api-reference/upload-video.md) instead; it returns a `musicId` too.
 
 ```bash
 curl https://platform.mippia.com/api/v1/music \
@@ -21,7 +21,7 @@ You'll receive a music ID:
 {
   "musicId": "cd75b87f-cad9-4dfd-a49f-8a2d34408a0e",
   "title": "track",
-  "created_at": "2025-12-10T02:18:01Z"
+  "createdAt": "2025-12-10T02:18:01Z"
 }
 ```
 
@@ -51,41 +51,41 @@ You can receive results in two ways:
 
 ### Option A: Webhook (Recommended)
 
-Set up a webhook endpoint in your dashboard. When processing completes, we'll send a POST request to your configured URL:
+Set up a webhook endpoint in your dashboard. When the task finishes (`success` or `failure`), we send one POST request to your URL. The body is the analysis output itself, the same object you find under `result` when polling:
 
 ```json
 {
-  "taskResultId": 34,
-  "title": "track",
-  "aiModelName": "standard",
-  "url": "/api/v1/ai-detection/standard",
-  "taskId": "task_20251210021802_AjHwpPUR",
-  "requestedAt": "2025-12-10T02:18:01.327867Z",
-  "completedAt": null,
-  "status": "processing",
+  "task_id": "task_20251210021802_AjHwAeUR",
+  "status": "success",
+  "status_code": 200,
+  "error": null,
+  "model_type": "standard",
+  "completed_at": "2025-12-10T02:18:15Z",
   "result": {
     "track.mp3": {
-      "model_0": { 
-        "overall_analysis": { 
-          "prediction": "real", 
-          "confidence": 0.923 
-        } 
+      "model_0": {
+        "overall_analysis": {
+          "prediction": "real",
+          "confidence": 0.923
+        }
       },
       "model_1": {
         "segment_analysis": { /* ... */ },
-        "overall_analysis": { 
-          "prediction": "real", 
-          "confidence": 0.945 
-        } 
+        "overall_analysis": {
+          "prediction": "real",
+          "confidence": 0.945
+        }
       }
     }
   }
 }
 ```
 
+No webhook is sent while the task is pending or processing. See [Webhooks](../guides/webhooks.md) to verify the signature.
+
 ### Option B: Polling
 
-Poll the task result endpoint until processing completes:
+Poll the task result endpoint until processing completes. `status` moves from `pending` to `processing`, then ends at `success` or `failure`:
 
 ```bash
 curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_AjHwAeUR \
@@ -93,7 +93,7 @@ curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_AjHwAeUR
 ```
 
 The polling response has the same envelope as the webhook payload: task metadata at the
-top level and the worker output under `result`. Until the task starts, `result` is `null`.
+top level and the analysis output under `result`. Until the task starts, `result` is `null`. `ppc` is the charge for the task; amounts are decimal strings.
 
 **Pending response:**
 
@@ -108,7 +108,7 @@ top level and the worker output under `result`. Until the task starts, `result` 
   "completedAt": null,
   "status": "pending",
   "result": null,
-  "ppc": { "final": 0.0 }
+  "ppc": { "base": "0.10", "planDiscount": "0.00", "couponDiscount": "0.00", "eventDiscount": "0.00", "final": "0.10", "applied": [], "currency": "USD" }
 }
 ```
 
@@ -126,7 +126,7 @@ top level and the worker output under `result`. Until the task starts, `result` 
   "requestedAt": "2025-12-10T02:18:01.327867Z",
   "completedAt": "2025-12-10T02:18:16.102331Z",
   "status": "success",
-  "ppc": { "final": 0.0 },
+  "ppc": { "base": "0.10", "planDiscount": "0.00", "couponDiscount": "0.00", "eventDiscount": "0.00", "final": "0.10", "applied": [], "currency": "USD" },
   "result": {
     "task_id": "task_20251210021802_AjHwAeUR",
     "status": "success",

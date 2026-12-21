@@ -1,23 +1,22 @@
 # Rate Limits
 
-## Limits by Tier
+Every account can send up to **1,000 requests per minute**, on every plan (Free, Pay-as-you-go and Enterprise). The window slides: it counts the requests of the last 60 seconds.
 
-| Tier | Requests/Minute |
-|------|-----------------|
-| Free | 10 | 
-| Paid(Standard / Premium CUD) | 100 | 
-| Enterprise | Custom |
+A request over the limit gets `429 Too Many Requests`:
 
-
-
+```json
+{
+  "detail": "Rate limit exceeded. Try again in 12 seconds.",
+  "request_id": "..."
+}
+```
 
 ## Best Practices
 
-- Monitor rate limit headers
+- When you get `429`, wait for the number of seconds in `detail`, then retry
 - Implement request queuing for high volumes
 - Distribute requests evenly over time
 - Use webhooks instead of polling
-- Consider upgrading your tier if you regularly hit limits
 
 :::{note}
 Enterprise customers can request custom rate limits. Contact [mippia@mippia.com](mailto:mippia@mippia.com).
