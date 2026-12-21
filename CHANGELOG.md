@@ -4,6 +4,13 @@ All notable changes to the MIPPIA API will be documented in this file.
 
 ---
 
+## v1.1.6 (2026-12-21)
+
+### Fixed (documentation)
+- **`youtube-labeling` result**, checked against a real result: there is no `gen_level_en` field; `final_result.prov21` (the Pro-V2.1 verdict, with `lyrics_excerpt`) and `final_result.gen_windows` (per-window values) are documented; `model_results` holds one entry per model, ending with `youtube_label`, not per-window details.
+
+---
+
 ## v1.1.5 (2026-12-21)
 
 ### Added

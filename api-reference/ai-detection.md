@@ -535,12 +535,7 @@ For a `musicId` from `POST /api/v1/music`, `sub_labels.ai_mv` is `{"ai": null, "
 }
 ```
 
-% ASSUMPTION (2026-12-18): sub_labels and their keys are copied from the model package output
-% (youtube_label/label_youtube.py, mippia_aidet_261217_YG). The mapping into final_result
-% (label -> gen_level, label_ko -> gen_level_ko, ai_parts -> gen_ai_parts), gen_level_en, gen_reason
-% and the meaning of prediction / confidence are decided by the 1.2.0 worker: check against a real result before merging.
-
-The example below is illustrative (a human-made accompaniment with an AI-generated voice, no music video; not a real customer result).
+The example below is illustrative (a human-made accompaniment with an AI-generated voice, no music video; not a real customer result). Its shape follows a real result; long arrays are shortened.
 The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engine in Korean.
 
 ```json
@@ -557,7 +552,6 @@ The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engi
       "confidence": 0.912,
       "gen_level": "PARTIAL_GEN",
       "gen_level_ko": "일부 생성형 AI",
-      "gen_level_en": "Partly Gen AI",
       "gen_reason": "보컬에서 AI 생성 신호가 확인되고(91%) 반주는 사람이 만든 것으로 보입니다(AI 3%). 사람 반주에 AI 보컬을 입힌 곡으로 판단되어 ② 일부 생성형 AI 에 해당합니다.",
       "gen_ai_parts": ["보컬"],
       "sub_labels": {
@@ -584,16 +578,43 @@ The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engi
           "ai": null,
           "note": "영상 미입력(오디오만 판정)"
         }
+      },
+      "gen_windows": { /* per-window values; layout may change */ },
+      "prov21": {
+        "prediction": "fake",
+        "confidence": 0.874,
+        "gen_level": "PARTIAL_GEN",
+        "lyrics_excerpt": "..."
       }
     },
-    "model_results": []
+    "model_results": [
+      /* the Pro-V2.1 model entries (2label_stage1, 2label_stage2, agent_classifier,
+         fake_model_classifier, prov2_ensemble, prov21_ensemble), then: */
+      {
+        "overall_analysis": {
+          "prediction": "fake",
+          "confidence": 0.912,
+          "gen_level": "PARTIAL_GEN",
+          "ai_parts": ["보컬"],
+          "ai_backing_p": 0.031,
+          "ai_vocal_p": 0.912,
+          "ai_lyrics_p": 0.184,
+          "ai_mv_p": null
+        },
+        "config": {
+          "model_id": "youtube_label",
+          "task": "YouTube AI label (FULL_GEN / PARTIAL_GEN / NO_GEN) + sub-labels",
+          "labels": ["FULL_GEN", "PARTIAL_GEN", "NO_GEN"]
+        }
+      }
+    ]
   }
 }
 ```
 
 ### YouTube Labeling: Label Meanings (`gen_level`)
 
-| `gen_level` | `gen_level_en` | `gen_level_ko` | Meaning |
+| `gen_level` | English name | `gen_level_ko` | Meaning |
 | :--- | :--- | :--- | :--- |
 | `FULL_GEN` | Fully Gen AI | 완전 생성형 AI | The accompaniment is AI-generated, and the vocals are AI-generated too (or the track has no vocals). |
 | `PARTIAL_GEN` | Partly Gen AI | 일부 생성형 AI | Not `FULL_GEN`, but at least one of the accompaniment, the vocals and the music video is AI-generated. Examples: human accompaniment with an AI voice (AI cover, voice clone); AI accompaniment with a human singer; human-made audio with an AI-generated music video. |
@@ -609,9 +630,8 @@ The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engi
 | `final_result.prediction` | string | Binary verdict: `fake` (AI-generated) or `real` |
 | `final_result.confidence` | float | Confidence of the predicted label (0.0 - 1.0) |
 | `final_result.gen_level` | string | 3-level label: `FULL_GEN`, `PARTIAL_GEN` or `NO_GEN` |
-| `final_result.gen_level_ko` | string | Korean name of the label |
-| `final_result.gen_level_en` | string | English name of the label |
-| `final_result.gen_reason` | string | Explanation of the label (Korean) |
+| `final_result.gen_level_ko` | string | Korean name of the label. There is no English name field; use the table above |
+| `final_result.gen_reason` | string | Explanation of the label (Korean). With a music video it also states the music-video verdict |
 | `final_result.gen_ai_parts` | array of string | Parts judged as AI, in Korean: `반주` (accompaniment), `보컬` (vocals), `MV` (music video). Lyrics are never listed |
 | `final_result.sub_labels` | object | The four sub-labels: `ai_backing` (accompaniment), `ai_vocal` (vocals), `ai_lyrics` (lyrics, reference only), `ai_mv` (music video) |
 | `final_result.sub_labels.<name>.ai` | boolean or null | `true` if judged AI-generated, `false` if judged human. `null` if not judged: `ai_vocal` and `ai_lyrics` for instrumental tracks, `ai_mv` without a music video |
@@ -622,7 +642,9 @@ The `gen_reason`, `gen_ai_parts`, `by` and `note` texts are produced by the engi
 | `final_result.sub_labels.ai_vocal.vocal_windows` | integer | Number of 10-second windows with vocals (a track with fewer than 2 is treated as having no vocals) |
 | `final_result.sub_labels.ai_lyrics.reference_only` | boolean | Always `true`: the lyrics verdict does not change `gen_level` |
 | `final_result.sub_labels.ai_mv.frames` | integer | Number of video frames analyzed (with a music video) |
-| `model_results` | array | Per-window details. Its layout may change; clients should not depend on it |
+| `final_result.prov21` | object | The Pro-V2.1 verdict for the same audio, for reference: `prediction`, `confidence`, `gen_level` and `lyrics_excerpt` (transcribed lyrics). It does not change `gen_level` |
+| `final_result.gen_windows` | object | Per-window values of the ten 10-second windows (`win_start` in seconds, and the scores behind each sub-label). Its layout may change; clients should not depend on it |
+| `model_results` | array | One entry per model: the Pro-V2.1 entries (see [Pro-V2.1](#callback-response-completed-pro-v2-1)), then `youtube_label`, whose `overall_analysis` repeats the label and the per-part probabilities (`ai_backing_p`, `ai_vocal_p`, `ai_lyrics_p`, `ai_mv_p`) |
 
 Clients should ignore fields they do not know: further fields may be added without notice.
 
