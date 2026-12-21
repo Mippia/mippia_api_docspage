@@ -64,9 +64,9 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "pending",
-  "filepath": "uploads/task_20251204052920_J8uNdq5z.mp3",
+  "filepath": "uploads/task_20251204052920_xxxxxxx1.mp3",
   "model": "standard",
   "created_at": "2025-12-04T05:29:20Z"
 }
@@ -76,7 +76,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "processing",
   "result": null,
   "model_type": "standard"
@@ -87,7 +87,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "success",
   "model_type": "standard",
   "completed_at": "2025-12-04T05:30:15Z",
@@ -174,7 +174,7 @@ Pro model includes additional classifiers for detailed analysis:
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "success",
   "model_type": "pro",
   "completed_at": "2025-12-04T05:30:45Z",

@@ -144,13 +144,13 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20260402055414_LmxwriSZ",
+  "task_id": "task_20260402055414_xxxxxxx4",
   "task_name": "check_is_same",
   "status": "success",
   "result": {
     "is_duplicate": true,
-    "matched_music_id": "6d516670-e81b-49b5-a1f6-465407f84830",
-    "matched_musicname": "Summer Breeze"
+    "matched_music_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxx2",
+    "matched_musicname": "Example Song"
   },
   "completed_at": "2026-04-02T14:54:14.859289"
 }
@@ -160,7 +160,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20260402055414_LmxwriSZ",
+  "task_id": "task_20260402055414_xxxxxxx4",
   "task_name": "check_is_same",
   "status": "success",
   "result": {
@@ -176,7 +176,7 @@ print(response.json())
 
 ```json
 {
-  "task_id": "task_20260402055414_LmxwriSZ",
+  "task_id": "task_20260402055414_xxxxxxx4",
   "task_name": "check_is_same",
   "status": "failure",
   "completed_at": "2026-04-02T14:54:14.859289",

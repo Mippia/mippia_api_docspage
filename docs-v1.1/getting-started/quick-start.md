@@ -22,7 +22,7 @@ You'll receive a task ID:
 
 ```json
 {
-  "taskId": "task_20251210021802_AjHwAeUR",
+  "taskId": "task_20251210021802_xxxxxxx3",
 }
 ```
 
@@ -40,7 +40,7 @@ Set up a webhook endpoint in your dashboard. When processing completes, we'll se
   "title": "track",
   "aiModelName": "standard",
   "url": "/api/v1/ai-detection/standard",
-  "taskId": "task_20251210021802_AjHwpPUR",
+  "taskId": "task_20251210021802_xxxxxxx3",
   "requestedAt": "2025-12-10T02:18:01.327867Z",
   "completedAt": null,
   "status": "processing",
@@ -69,7 +69,7 @@ Set up a webhook endpoint in your dashboard. When processing completes, we'll se
 Poll the task result endpoint until processing completes:
 
 ```bash
-curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_AjHwAeUR \
+curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_xxxxxxx3 \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -77,7 +77,7 @@ curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_AjHwAeUR
 
 ```json
 {
-  "task_id": "task_20251210021802_AjHwAeUR",
+  "task_id": "task_20251210021802_xxxxxxx3",
   "status": "pending"
 }
 ```
@@ -86,7 +86,7 @@ curl https://platform.mippia.com/api/v1/task/result/task_20251210021802_AjHwAeUR
 
 ```json
 {
-  "task_id": "task_20251210021802_AjHwAeUR",
+  "task_id": "task_20251210021802_xxxxxxx3",
   "status": "success",
   "model_type": "standard",
   "completed_at": "2025-12-04T05:30:15Z",

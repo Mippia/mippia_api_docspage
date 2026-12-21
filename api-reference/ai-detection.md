@@ -79,7 +79,7 @@ Use it to poll `GET /api/v1/task/result/{taskId}` or wait for the callback.
 
 ```json
 {
-  "taskId": "task_20251204052920_J8uNdq5z"
+  "taskId": "task_20251204052920_xxxxxxx1"
 }
 ```
 
@@ -87,7 +87,7 @@ Use it to poll `GET /api/v1/task/result/{taskId}` or wait for the callback.
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "success",
   "model_type": "standard",
   "completed_at": "2025-12-04T05:30:15Z",
@@ -174,7 +174,7 @@ Pro model includes additional classifiers for detailed analysis:
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "success",
   "model_type": "pro",
   "completed_at": "2025-12-04T05:30:45Z",
@@ -263,7 +263,7 @@ Pro-V2 model uses role-based AI detection (composer, vocalist, engineer) and AI 
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "status": "success",
   "model_type": "pro-v2",
   "completed_at": "2025-12-04T05:30:20Z",

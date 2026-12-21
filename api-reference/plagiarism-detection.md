@@ -60,7 +60,7 @@ Use it to poll `GET /api/v1/task/result/{taskId}` or wait for the callback.
 
 ```json
 {
-  "taskId": "task_20251204052920_J8uNdq5z"
+  "taskId": "task_20251204052920_xxxxxxx1"
 }
 ```
 
@@ -83,7 +83,7 @@ it is processing.
 
 ```json
 {
-  "task_id": "task_20251204052920_J8uNdq5z",
+  "task_id": "task_20251204052920_xxxxxxx1",
   "task_type": "PLAGIARISM_DETECTION",
   "status": "success",
   "completed_at": "2025-12-04T05:30:45Z",
