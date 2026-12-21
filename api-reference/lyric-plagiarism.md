@@ -71,7 +71,7 @@ print(response.json())
 {
   "task_id": "task_20251204052920_J8uNdq5z",
   "task_name": "lyric_plagiarism_checking",
-  "status": "completed",
+  "status": "success",
   "completed_at": "2025-12-04T05:29:28Z",
   "result": {
     "max_similarity": 0.7234,

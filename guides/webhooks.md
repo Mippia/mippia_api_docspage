@@ -37,17 +37,23 @@ Content-Type: application/json
 
 Once your endpoint returns the correct challenge value, registration is complete.
 
+## Delivery
+
+- A webhook is sent once, when the task ends with `success` or `failure`. Nothing is sent while it is `pending` or `processing`.
+- The body is the analysis output as JSON: `task_id`, `status`, `status_code`, `error`, `model_type`, `completed_at` and `result`. The same object is under `result` in `GET /api/v1/task/result/{task_id}`.
+- Respond with any `2xx` status within 15 seconds. A failed delivery is not retried automatically; resend it from the dashboard, or poll `GET /api/v1/task/result/{task_id}`.
+
 ## Webhook Security
 
 All webhook requests include two headers used for signature verification:
 
 - `x-mippia-timestamp`: a timestamp indicating when the request was created (e.g. UNIX epoch seconds as a string).
-- `x-mippia-signature`: an HMAC-SHA256 signature (hex string) computed over parts of the payload and the timestamp using a shared secret.
+- `x-mippia-signature`: an HMAC-SHA256 signature (hex string) computed over parts of the payload and the timestamp using a shared secret. Find the secret key on the Callback URL page of your dashboard.
 
 Verification overview:
 
 1. Read `x-mippia-timestamp` and `x-mippia-signature` from the request headers.
-2. Extract the payload field used for verification (for example, `task_id`).
+2. Read `task_id` from the JSON body.
 3. Construct the signing string as `"{timestamp}:{task_id}"`.
 4. Compute the expected signature using HMAC-SHA256 with the shared `secret_key`.
 5. Compare the expected signature with the received signature using `hmac.compare_digest`.
@@ -117,7 +123,6 @@ Key points:
 
 Notes and best practices:
 
-- The field used for signature generation (`task_id` in these examples) must match the convention MIPPIA uses when sending webhooks.
 - Protect your secret key. Store it in environment variables or a secrets manager—do not hard-code it in source control.
 - Always use HTTPS for your webhook endpoints to protect the transport layer.
 - Use constant-time comparison (`hmac.compare_digest`) to avoid timing attacks when comparing signatures.

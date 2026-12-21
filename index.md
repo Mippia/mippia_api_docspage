@@ -30,6 +30,7 @@ guides/webhooks
 :hidden:
 
 api-reference/upload-music
+api-reference/upload-video
 api-reference/ai-detection
 api-reference/plagiarism-detection
 api-reference/lyric-plagiarism

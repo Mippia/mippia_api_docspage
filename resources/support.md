@@ -20,7 +20,7 @@ Sign up at [platform.mippia.com](https://platform.mippia.com) and generate your 
 
 ### What audio formats are supported?
 
-MP3, WAV, FLAC, M4A, and OGG. 
+Audio: MP3, WAV, FLAC, M4A, AAC, AIFF, OGG, Opus and TTA, up to 2 GB. Video: MP4, MOV, MKV, WebM and AVI, up to 2 GB. Only the first 10 minutes of the audio are analyzed.
 
 ### How long does processing take?
 

@@ -4,6 +4,46 @@ All notable changes to the MIPPIA API will be documented in this file.
 
 ---
 
+## v1.1.5 (2026-12-21)
+
+### Added
+- **Upload Video API**: `POST /api/v1/video` takes a music video (mp4, mov, mkv, webm, avi; up to 2 GB), extracts its audio and returns a `musicId`, the same response as `POST /api/v1/music`. Use the `musicId` with any analysis. `youtube-labeling` also analyzes the video for the AI music-video sub-label (`sub_labels.ai_mv`). Requests stay `{"musicId": "..."}`.
+- **List uploads**: `GET /api/v1/music` lists your uploads, newest first, with `page` and `limit`.
+
+### Changed
+- **Uploads check the API key first**: `POST /api/v1/music` and `POST /api/v1/video` reject a missing or wrong key (`401` / `404`) before the file is received.
+- **Upload limits documented**: audio up to 2 GB in 12 formats; only the first 10 minutes are analyzed.
+- **Pricing**: subscriptions are gone. The pricing page now lists Free (10 credits a month), Pay-as-you-go ($1 = 1 credit) and Enterprise.
+- **Rate limit**: 1,000 requests per minute on every plan.
+
+### Fixed (documentation)
+- Webhooks are sent only when a task ends (`success` / `failure`), and the body is the analysis output, not the polling envelope. The "Processing" callback examples were removed.
+- Lyric plagiarism results use `"status": "success"`, not `"completed"`.
+- The authentication example used the old direct file upload; it now sends a `musicId`.
+
+---
+
+## v1.1.4 (2026-12-17)
+
+### Added
+- **AI Detection model `youtube-labeling`** (Enterprise): `POST /api/v1/ai-detection/youtube-labeling`, same request as the other models. Gives the YouTube 3-level AI label (`gen_level`: `FULL_GEN` / `PARTIAL_GEN` / `NO_GEN`) with its reason, and four sub-labels in `final_result.sub_labels`: AI accompaniment, AI vocals, AI lyrics (reference only, not used in the label) and AI music video (`영상 미입력` when the track has no video).
+
+### Changed
+- **AI Detection model `pro-v2`**: new detection head for Suno v6.1 and Lyria 4 (Lyria 4: 100%, previously about 74%; Suno v6.1: 20/20; no new false positives on human-made sets). Request and response format are unchanged.
+- **AI Detection model `pro-v2.1`**: its final score includes the new `pro-v2` head; evaluated on Lyria 4 (99.5%) and Suno v6.1 (20/20) with no false positives on 502 human-made YouTube tracks. Request and response format are unchanged.
+
+---
+
+## v1.1.3 (2026-12-14)
+
+### Added
+- **AI Detection model `pro-v2.1`** (Enterprise): `POST /api/v1/ai-detection/pro-v2.1`. Adds the YouTube 3-level AI label to the result: `gen_level` (`FULL_GEN` / `PARTIAL_GEN` / `NO_GEN`), `gen_level_ko`, `gen_level_en`, the reason (`gen_reason`, `gen_notes`), per-part AI probabilities for composition & performance, vocals, lyrics and mix & mastering (`gen_evidence`) and a transcribed `lyrics_excerpt`. `final_result` keeps its meaning (binary `real` / `fake`).
+
+### Changed
+- **AI Detection model `pro-v2`**: new detection head with fewer false positives on well-known human-made songs (594 held-out tracks: 5.72% → 0.51%). Request and response format are unchanged. No client changes are required.
+
+---
+
 ## v1.1.2 (2026-09-28)
 
 ### Added

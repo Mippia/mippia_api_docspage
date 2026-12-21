@@ -8,37 +8,34 @@
 | AI Detection - Standard | Contact Us | ~1 minute |
 | AI Detection - Pro | Contact Us | ~1 minute |
 | AI Detection - Pro V2 | Contact Us | ~1 minute |
+| AI Detection - Pro V2.1 | Contact Us | ~1 minute |
+| AI Detection - YouTube Labeling | Contact Us | ~1 minute |
 | Plagiarism Detection | Contact Us | 5~10 minutes |
 | Lyric Plagiarism (Beta) | Free for now | 10-30 seconds |
 
-## Free Tier
+## Plans
 
-Get started with our free tier:
+MIPPIA has no subscription. You pay with credits, and each request deducts the model's price from them.
 
-- $20 free credits
-- No extra use available
-- Rate limit : 10 request/min
+### Free - $0
 
-## Subscription Plans
+- 10 credits granted every month (they expire at the end of the month, UTC)
+- Selected models
+- Rate limit: 1,000 requests/min
+- Requests stop when the credits run out
 
-### Standard - $10/month
+### Pay-as-you-go - $1 = 1 credit
 
-- $20 monthly available credits
-- Available access to AI Detection-Pro
-- Rate limit : 100 request/min
+- Add credits from the Billing page of your dashboard; usage is deducted from them
+- All models
+- Rate limit: 1,000 requests/min
+- Use the credits freely until they expire
 
-### Premium CUD - $399/month
+### Enterprise - Custom
 
-- $599 monthly available credits
-- Available access to AI Detection-Pro
-- 30% Discount for all api usage
-- Rate limit : 100 request/min
-
-### Business - Custom
-
-- Custom volume pricing
-- Dedicated support and SLA guarantees
-- Priority processing
-- Custom integrations
+- Volume and term agreed by contract
+- All models
+- Rate limit: 1,000 requests/min, higher by contract
+- Dedicated technical support
 
 Contact: [mippia@mippia.com](mailto:mippia@mippia.com)
